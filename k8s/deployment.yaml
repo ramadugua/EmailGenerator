@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-generator
+  namespace: email-generator
+  labels:
+    app: email-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-generator
+  template:
+    metadata:
+      labels:
+        app: email-generator
+    spec:
+      containers:
+        - name: email-generator
+          # Replace the image with your registry/image:tag
+          image: ghcr.io/<OWNER>/ai-email-generator:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8501
+            - name: metrics
+              containerPort: 8000
+          # Load non-sensitive defaults from ConfigMap and secrets from Secret
+          envFrom:
+            - configMapRef:
+                name: email-generator-config
+            - secretRef:
+                name: email-generator-secrets
+          livenessProbe:
+            tcpSocket:
+              port: 8501
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8501
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      # imagePullSecrets:
+      # - name: my-registry-secret

@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'email_generator'
+    # If you deploy with Docker Compose, set the target to the container name and port.
+    static_configs:
+      - targets: ['email-generator:8000']
+
+  # Example: scrape the GitHub Actions runner (adjust if needed)
+  - job_name: 'local'
+    static_configs:
+      - targets: ['localhost:9090']

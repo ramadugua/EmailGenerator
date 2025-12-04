@@ -1,0 +1,20 @@
+groups:
+  - name: llm-service.rules
+    rules:
+      - alert: HighLLMRetryRate
+        expr: rate(llm_retries_total[5m]) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High LLM retry rate ({{ $value }})"
+          description: "The LLM service is retrying frequently. Check upstream provider health and throttling."
+
+      - alert: HighLLMRequestLatency
+        expr: histogram_quantile(0.95, sum(rate(llm_request_latency_seconds_bucket[5m])) by (le)) > 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High LLM 95th percentile latency"
+          description: "Requests to the LLM service are experiencing high latency."
